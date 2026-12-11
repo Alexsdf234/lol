@@ -8,6 +8,7 @@ export function calculateProgressiveTax(taxableIncome, brackets) {
         (b.to !== null && (!Number.isFinite(b.to) || b.to <= b.from))) throw new TypeError('Invalid or non-contiguous tax brackets');
     previous = b.to;
   }
+  if (sorted[sorted.length-1].to !== null) throw new TypeError('The final tax bracket must be open-ended');
   let tax = 0;
   for (const b of sorted) {
     if (taxableIncome <= b.from) break;
