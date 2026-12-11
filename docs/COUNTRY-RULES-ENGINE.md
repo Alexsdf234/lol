@@ -25,3 +25,11 @@ A shared formula engine plus country- and tax-year-versioned rule packs. Each ca
 ## Commands
 - npm test: run formula, provenance and release-gate tests.
 - npm run build: build the web app.
+
+
+## Batch generator and local admin queue
+- `generateCalculatorBatch(pack, existing)` creates bilingual calculator drafts from versioned templates and prevents duplicate IDs/slugs.
+- Every generated draft runs the formula/content quality gate before it is added to the queue.
+- The browser admin workspace stores its queue in localStorage and supports JSON export for backup or migration.
+- The initial batch contains five jurisdiction-neutral calculators: percentage, discount, compound interest, loan payment and concrete volume.
+- The admin queue is local to the current browser. It is not a shared database, does not authenticate administrators, does not publish pages and does not generate a production sitemap. Those require a backend, access control, server-rendered routes and deployment work.
