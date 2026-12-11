@@ -4,6 +4,7 @@ import App from './App.jsx';
 import './style.css';
 import './tax.css';
 import './factory-admin.css';
+import './market-coverage.css';
 
 createRoot(document.getElementById('root')).render(
   <React.StrictMode><App /></React.StrictMode>
