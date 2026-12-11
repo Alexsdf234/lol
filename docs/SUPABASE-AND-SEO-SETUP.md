@@ -23,7 +23,7 @@
 The production build (`npm run build`) generates localized static landing pages for the 12 currently implemented public calculators under `/en/calculators/{slug}` and `/es/calculators/{slug}`. Each page receives a localized title, description, canonical and alternate-language link. The app reads the route and opens the matching calculator UI.
 
 Before launch:
-- Replace the example canonical host in `scripts/generate-seo-pages.js` with the verified production domain.
+- Set `SITE_URL` to the verified production domain in the hosting build environment; the generator will use it for canonicals and the sitemap.
 - Configure the hosting provider to serve each generated `index.html` and preserve asset paths.
 - Submit the generated sitemap after the canonical domain is set.
 - Review every calculator's copy, formula, units, and disclaimers.
