@@ -1,4 +1,4 @@
-import countryPacks from '../data/countryPacks.json';
+import countryPacks from '../data/countryPacks.js';
 export function listCountryPacks({includeDrafts=true}={}) { return countryPacks.filter(p=>includeDrafts||p.status==='verified'); }
 export function getCountryPack(code,year) {
   const pack=countryPacks.find(p=>p.countryCode===String(code).toUpperCase()&&p.taxYear===Number(year));
