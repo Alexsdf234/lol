@@ -27,7 +27,7 @@ const copy = {
 export default function App(){
  const pathname = window.location.pathname;
  const isAdmin = pathname === '/admin' || pathname === '/admin/';
- const routeMatch = pathname.match(/^\\/(en|es)\\/calculators\\/([a-z0-9-]+)\\/?$/);
+ const routeMatch = pathname.match(/^\/(en|es)\/calculators\/([a-z0-9-]+)\/?$/);
  const [lang,setLang]=useState(routeMatch?.[1] || (pathname.startsWith('/es') ? 'es' : 'en')); const [query,setQuery]=useState(''); const [category,setCategory]=useState('all'); const [active,setActive]=useState(()=>routeMatch && tools.some(tool=>tool.id===routeMatch[2]) ? routeMatch[2] : null); const [values,setValues]=useState({});
  const t=copy[lang];
  const filtered=useMemo(()=>tools.filter(x=>(category==='all'||x.cat===category)&&[x.id,...x[lang]].join(' ').toLowerCase().includes(query.toLowerCase())),[category,query,lang]);
