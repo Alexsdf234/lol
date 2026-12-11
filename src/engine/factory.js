@@ -21,7 +21,7 @@ export function transitionCalculator(calculator,nextState,quality={passed:false}
   if(!STATES.includes(nextState)) throw new Error('Unknown state: '+nextState);
   const current=STATES.indexOf(calculator.status),next=STATES.indexOf(nextState);
   if(next!==current+1) throw new Error('Invalid transition: '+calculator.status+' -> '+nextState);
-  if(next>=2&&!quality.passed) throw new Error('A passing quality gate is required before approval or publication');
+  if(next>=1&&!quality.passed) throw new Error('A passing quality gate is required before approval or publication');
   return {...calculator,status:nextState,updatedAt:new Date().toISOString()};
 }
 export function buildSitemapEntries(calculators) {
