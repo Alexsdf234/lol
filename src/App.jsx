@@ -25,12 +25,17 @@ const copy = {
 };
 
 export default function App(){
- const [lang,setLang]=useState('en'); const [query,setQuery]=useState(''); const [category,setCategory]=useState('all'); const [active,setActive]=useState(null); const [values,setValues]=useState({});
+ const pathname = window.location.pathname;
+ const isAdmin = pathname === '/admin' || pathname === '/admin/';
+ const routeMatch = pathname.match(/^\\/(en|es)\\/calculators\\/([a-z0-9-]+)\\/?$/);
+ const [lang,setLang]=useState(routeMatch?.[1] || (pathname.startsWith('/es') ? 'es' : 'en')); const [query,setQuery]=useState(''); const [category,setCategory]=useState('all'); const [active,setActive]=useState(()=>routeMatch && tools.some(tool=>tool.id===routeMatch[2]) ? routeMatch[2] : null); const [values,setValues]=useState({});
  const t=copy[lang];
  const filtered=useMemo(()=>tools.filter(x=>(category==='all'||x.cat===category)&&[x.id,...x[lang]].join(' ').toLowerCase().includes(query.toLowerCase())),[category,query,lang]);
  const selected=tools.find(x=>x.id===active);
  const result=selected?selected.calc(Object.fromEntries(selected.fields.map(f=>[f[0],Number(values[f[0]]??f[3])]))):null;
- const openTool=id=>{setActive(id);setValues({});};
+ const openTool=id=>{setActive(id);setValues({});window.history.pushState({},'',`/${lang}/calculators/${id}`);};
+ const closeTool=()=>{setActive(null);window.history.pushState({},'','/');};
+ if(isAdmin) return <div className="site"><FactoryAdmin lang={lang}/></div>;
  return <div className="site">
   <header className="topbar"><a className="brand" href="#"><span className="brand-mark"><Calculator size={21}/></span><span>calculator<span className="brand-light">factory</span></span></a><nav><a href="#tools">{t.popular}</a><a href="#about">{lang==='en'?'About':'Nosotros'}</a></nav><button className="lang" onClick={()=>setLang(lang==='en'?'es':'en')}><Globe2 size={16}/>{lang==='en'?'ES':'EN'}</button></header>
   <main>
@@ -41,6 +46,6 @@ export default function App(){
    <section className="feature-section" id="about"><div className="feature-intro"><div className="eyebrow">{t.featured}</div><h2>{t.featureTitle}</h2><p>{t.featureText}</p></div><div className="feature-grid"><article><span className="feature-icon"><Zap/></span><h3>{t.free}</h3><p>{t.freeText}</p></article><article><span className="feature-icon"><ShieldCheck/></span><h3>{t.checked}</h3><p>{t.checkedText}</p></article><article><span className="feature-icon"><Globe2/></span><h3>{t.languages}</h3><p>{t.languagesText}</p></article></div></section>
   </main>
   <footer><a className="brand" href="#"><span className="brand-mark"><Calculator size={18}/></span><span>calculator<span className="brand-light">factory</span></span></a><span>{t.footer}</span><span>© {new Date().getFullYear()} Calculator Factory</span></footer>
-  {selected&&<div className="modal-backdrop" onClick={()=>setActive(null)}><section className="calculator-modal" onClick={e=>e.stopPropagation()}><button className="modal-close" onClick={()=>setActive(null)} aria-label={t.close}><X/></button><div className="eyebrow">{t.categories[selected.cat]}</div><h2>{selected[lang][0]}</h2><p>{selected[lang][1]}</p><div className="fields">{selected.fields.map(f=><label key={f[0]}>{lang==='en'?f[1]:f[2]}<input type="number" value={values[f[0]]??f[3]} onChange={e=>setValues(old=>({...old,[f[0]]:e.target.value}))}/></label>)}</div><div className="result-box"><small>{t.result}</small><strong>{result[lang]}</strong></div><button className="primary-button" onClick={()=>setValues(old=>({...old}))}>{t.run}</button></section></div>}
+  {selected&&<div className="modal-backdrop" onClick={closeTool}><section className="calculator-modal" onClick={e=>e.stopPropagation()}><button className="modal-close" onClick={closeTool} aria-label={t.close}><X/></button><div className="eyebrow">{t.categories[selected.cat]}</div><h2>{selected[lang][0]}</h2><p>{selected[lang][1]}</p><div className="fields">{selected.fields.map(f=><label key={f[0]}>{lang==='en'?f[1]:f[2]}<input type="number" value={values[f[0]]??f[3]} onChange={e=>setValues(old=>({...old,[f[0]]:e.target.value}))}/></label>)}</div><div className="result-box"><small>{t.result}</small><strong>{result[lang]}</strong></div><button className="primary-button" onClick={()=>setValues(old=>({...old}))}>{t.run}</button></section></div>}
  </div>
 }
