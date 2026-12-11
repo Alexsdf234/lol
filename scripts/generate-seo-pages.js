@@ -16,23 +16,44 @@ const tools = [
  ['tip','Tip calculator','Calculadora de propinas','Split a bill and calculate a tip per person.','Divide una cuenta y calcula la propina por persona.','Everyday']
 ];
 const root = path.resolve('dist');
+const siteUrl = (process.env.SITE_URL || '').replace(/\\/$/, '');
 const base = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const escapeHtml = value => value.replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
 for (const [id,en,es,enDesc,esDesc,category] of tools) {
   for (const locale of ['en','es']) {
     const title = locale === 'en' ? en : es;
     const description = locale === 'en' ? enDesc : esDesc;
-    const canonical = 'https://calculatorfactory.example/' + locale + '/calculators/' + id;
+    const route = '/' + locale + '/calculators/' + id;
+    const canonical = siteUrl ? siteUrl + route : '';
     const alternate = locale === 'en' ? '/es/calculators/' + id : '/en/calculators/' + id;
+    const schema = JSON.stringify({ '@context': 'https://schema.org', '@type': 'SoftwareApplication', name: title, applicationCategory: 'UtilitiesApplication', operatingSystem: 'Web', description }).replace(/</g, '\\u003c');
     const html = base
       .replace('<html lang="en">', '<html lang="' + locale + '">')
       .replace(/<title>.*?<\/title>/, '<title>' + escapeHtml(title) + ' | Calculator Factory</title>')
       .replace(/<meta name="description" content=".*?" \/>/, '<meta name="description" content="' + escapeHtml(description) + '" />')
-      .replace('</head>', '<link rel="canonical" href="' + canonical + '" /><link rel="alternate" hreflang="' + (locale === 'en' ? 'es' : 'en') + '" href="' + alternate + '" /></head>')
+      .replace('</head>', (canonical ? '<link rel="canonical" href="' + canonical + '" />' : '') + '<link rel="alternate" hreflang="' + (locale === 'en' ? 'es' : 'en') + '" href="' + alternate + '" /><script type="application/ld+json">' + schema + '</script></head>')
       .replace('<div id="root"></div>', '<div id="root"><main><article><p>' + escapeHtml(category) + '</p><h1>' + escapeHtml(title) + '</h1><p>' + escapeHtml(description) + '</p><a href="/' + locale + '/calculators">Browse all calculators</a></article></main></div>');
     const target = path.join(root, locale, 'calculators', id);
     fs.mkdirSync(target, { recursive: true });
     fs.writeFileSync(path.join(target, 'index.html'), html);
   }
 }
-console.log('Generated ' + tools.length * 2 + ' localized calculator landing pages.');
+for (const locale of ['en','es']) {
+  const title = locale === 'en' ? 'Online calculators' : 'Calculadoras online';
+  const description = locale === 'en' ? 'Browse free calculators for finance, business, health, construction and everyday tasks.' : 'Explora calculadoras gratuitas de finanzas, negocios, salud, construcción y tareas cotidianas.';
+  const links = tools.map(([id,en,es]) => '<li><a href="/' + locale + '/calculators/' + id + '">' + escapeHtml(locale === 'en' ? en : es) + '</a></li>').join('');
+  const html = base.replace('<html lang="en">','<html lang="' + locale + '">')
+    .replace(/<title>.*?<\\/title>/,'<title>' + title + ' | Calculator Factory</title>')
+    .replace('</head>', (siteUrl ? '<link rel="canonical" href="' + siteUrl + '/' + locale + '/calculators" />' : '') + '</head>')
+    .replace('<div id="root"></div>','<div id="root"><main><h1>' + title + '</h1><p>' + description + '</p><ul>' + links + '</ul></main></div>');
+  const target = path.join(root, locale, 'calculators');
+  fs.mkdirSync(target, { recursive: true });
+  fs.writeFileSync(path.join(target, 'index.html'), html);
+}
+if (siteUrl) {
+  const urls = tools.flatMap(([id]) => ['en','es'].map(locale => '<url><loc>' + siteUrl + '/' + locale + '/calculators/' + id + '</loc></url>'));
+  urls.push('<url><loc>' + siteUrl + '/en/calculators</loc></url>','<url><loc>' + siteUrl + '/es/calculators</loc></url>');
+  fs.writeFileSync(path.join(root, 'sitemap.xml'), '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + urls.join('') + '</urlset>');
+  fs.writeFileSync(path.join(root, 'robots.txt'), 'User-agent: *\\nAllow: /\\nSitemap: ' + siteUrl + '/sitemap.xml\\n');
+}
+console.log('Generated ' + tools.length * 2 + ' localized calculator landing pages and two category indexes.');
