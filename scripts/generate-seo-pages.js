@@ -42,8 +42,8 @@ const homeLinks = tools.map(([id,en,es]) =>
   '<li><a href="/en/calculators/' + id + '">' + escapeHtml(en) + '</a> · <a lang="es" href="/es/calculators/' + id + '">' + escapeHtml(es) + '</a></li>'
 ).join('');
 const homeHtml = base
-  .replace(/<title>.*?<\\/title>/, '<title>Calculator Factory | Free online calculators</title>')
-  .replace(/<meta name="description" content=".*?" \\/>/, '<meta name="description" content="Free online calculators for finance, business, health, construction and everyday decisions." />')
+  .replace(/<title>.*?<\/title>/, '<title>Calculator Factory | Free online calculators</title>')
+  .replace(/<meta name="description" content=".*?" \/>/, '<meta name="description" content="Free online calculators for finance, business, health, construction and everyday decisions." />')
   .replace('<div id="root"></div>', '<div id="root"><main><h1>Free online calculators</h1><p>Fast, clear calculators for finance, business, health, construction and everyday decisions. Available in English and Spanish.</p><nav aria-label="Calculator directory"><ul>' + homeLinks + '</ul></nav></main></div>');
 fs.writeFileSync(path.join(root, 'index.html'), homeHtml);
 
