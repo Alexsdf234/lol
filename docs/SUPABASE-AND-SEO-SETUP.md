@@ -7,6 +7,7 @@
 4. Copy that account's user UUID from Authentication > Users.
 5. Run the commented bootstrap statement at the bottom of the migration, replacing `AUTH_USER_UUID` with the exact UUID.
 6. Set these frontend build variables in your hosting provider:
+   - `SITE_URL`: the exact production origin, e.g. `https://your-real-domain.com` (no trailing slash). This is used to generate canonical URLs, `sitemap.xml`, and `robots.txt`.
    - `VITE_SUPABASE_URL`: project URL.
    - `VITE_SUPABASE_ANON_KEY`: publishable/anon key only.
 7. Never put a service-role key in a `VITE_*` variable or browser code.
@@ -19,7 +20,7 @@
 - Admin account creation and role promotion are deliberately manual.
 
 ## 3. SEO landing pages
-The production build generates localized static landing pages for the 12 currently implemented public calculators under `/en/calculators/{slug}` and `/es/calculators/{slug}`. Each page receives a localized title, description, canonical and alternate-language link. The app reads the route and opens the matching calculator UI.
+The production build (`npm run build`) generates localized static landing pages for the 12 currently implemented public calculators under `/en/calculators/{slug}` and `/es/calculators/{slug}`. Each page receives a localized title, description, canonical and alternate-language link. The app reads the route and opens the matching calculator UI.
 
 Before launch:
 - Replace the example canonical host in `scripts/generate-seo-pages.js` with the verified production domain.
