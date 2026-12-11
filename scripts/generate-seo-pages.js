@@ -38,6 +38,15 @@ for (const [id,en,es,enDesc,esDesc,category] of tools) {
     fs.writeFileSync(path.join(target, 'index.html'), html);
   }
 }
+const homeLinks = tools.map(([id,en,es]) =>
+  '<li><a href="/en/calculators/' + id + '">' + escapeHtml(en) + '</a> · <a lang="es" href="/es/calculators/' + id + '">' + escapeHtml(es) + '</a></li>'
+).join('');
+const homeHtml = base
+  .replace(/<title>.*?<\/title>/, '<title>Calculator Factory | Free online calculators</title>')
+  .replace(/<meta name="description" content=".*?" \/>/, '<meta name="description" content="Free online calculators for finance, business, health, construction and everyday decisions." />')
+  .replace('<div id="root"></div>', '<div id="root"><main><h1>Free online calculators</h1><p>Fast, clear calculators for finance, business, health, construction and everyday decisions. Available in English and Spanish.</p><nav aria-label="Calculator directory"><ul>' + homeLinks + '</ul></nav></main></div>');
+fs.writeFileSync(path.join(root, 'index.html'), homeHtml);
+
 for (const locale of ['en','es']) {
   const title = locale === 'en' ? 'Online calculators' : 'Calculadoras online';
   const description = locale === 'en' ? 'Browse free calculators for finance, business, health, construction and everyday tasks.' : 'Explora calculadoras gratuitas de finanzas, negocios, salud, construcción y tareas cotidianas.';
@@ -52,7 +61,7 @@ for (const locale of ['en','es']) {
 }
 if (siteUrl) {
   const urls = tools.flatMap(([id]) => ['en','es'].map(locale => '<url><loc>' + siteUrl + '/' + locale + '/calculators/' + id + '</loc></url>'));
-  urls.push('<url><loc>' + siteUrl + '/en/calculators</loc></url>','<url><loc>' + siteUrl + '/es/calculators</loc></url>');
+  urls.push('<url><loc>' + siteUrl + '/</loc></url>','<url><loc>' + siteUrl + '/en/calculators</loc></url>','<url><loc>' + siteUrl + '/es/calculators</loc></url>');
   fs.writeFileSync(path.join(root, 'sitemap.xml'), '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + urls.join('') + '</urlset>');
   fs.writeFileSync(path.join(root, 'robots.txt'), 'User-agent: *\nAllow: /\nSitemap: ' + siteUrl + '/sitemap.xml\n');
 }
